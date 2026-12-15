@@ -1,0 +1,14 @@
+/target/
+/dist/
+/assets/*.res
+/node_modules/
+.DS_Store
+*.log
+
+.env
+.env.*
+*.p8
+*.p12
+*.pfx
+*.pem
+*.key

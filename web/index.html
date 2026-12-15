@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin">
+  <title>AppMusicAmp</title>
+  <link rel="stylesheet" href="/player.css">
+  <script type="module" src="/player.mjs"></script>
+</head>
+<body>
+  <main>
+    <header class="titlebar" id="drag">
+      <span class="title-rule"></span>
+      <span class="title-name">APP MUSIC AMP</span>
+      <span class="title-rule"></span>
+      <div id="window-actions">
+        <button id="pin-window" type="button" aria-label="Always on top" aria-pressed="false" title="Keep window on top"></button>
+        <div class="window-options">
+          <button id="window-options" type="button" aria-label="Options" aria-expanded="false" aria-controls="options-menu" disabled>⋯</button>
+          <div class="popup-menu" id="options-menu" hidden>
+            <button id="change-token" type="button">Change developer token</button>
+          </div>
+        </div>
+        <button class="close" id="close" type="button" aria-label="Close">×</button>
+      </div>
+    </header>
+
+    <section class="display" aria-label="Now playing">
+      <div class="clock">
+        <time id="time">--:--</time>
+        <span><i id="playing-led" class="led"></i> REMAINING</span>
+      </div>
+      <div class="track">
+        <strong id="track-title">Apple Music</strong>
+        <span id="track-artist">Connect to play</span>
+      </div>
+    </section>
+
+    <div class="volume-row">
+      <label for="volume">VOLUME</label>
+      <input id="volume" type="range" min="0" max="100" value="70" disabled>
+      <output for="volume" id="volume-value">70%</output>
+    </div>
+
+    <div class="controls" role="group" aria-label="Playback controls">
+      <button class="transport" type="button" id="previous" aria-label="Previous track" disabled></button>
+      <button class="transport" type="button" id="play" aria-label="Play" disabled></button>
+      <button class="transport" type="button" id="next" aria-label="Next track" disabled></button>
+      <button type="button" id="repeat" aria-label="Repeat off" disabled><span class="repeat-icon" aria-hidden="true"></span><span id="repeat-mode">OFF</span></button>
+      <button type="button" id="shuffle" aria-pressed="false" disabled>SHUFFLE <i id="shuffle-led" class="led" aria-hidden="true"></i></button>
+      <button type="button" id="playlist-toggle" aria-controls="panel" aria-expanded="true">PLAYLIST</button>
+    </div>
+
+    <section id="panel" aria-label="Playlist" class="panel">
+      <header class="panel-bar">
+        <button id="back" type="button" hidden>‹ LISTS</button>
+        <span id="panel-title">APPLE MUSIC</span>
+      </header>
+      <div class="panel-body">
+        <form id="setup">
+          <label for="developer-token">Apple Music developer token</label>
+          <input id="developer-token" type="password" autocomplete="off" spellcheck="false" required>
+          <button type="submit" id="configure">CONTINUE</button>
+        </form>
+        <div id="sign-in-area" hidden>
+          <button type="button" id="sign-in">SIGN IN WITH APPLE</button>
+        </div>
+        <input id="playlist-search" type="search" aria-label="Search playlists" placeholder="Search playlists…" autocomplete="off" spellcheck="false" hidden>
+        <ul id="rows" class="rows" aria-label="Playlists" hidden></ul>
+        <p id="panel-status" role="status"></p>
+        <button id="replace-rejected-token" type="button" hidden>Change developer token</button>
+      </div>
+    </section>
+  </main>
+  <div class="popup-menu" id="track-menu" hidden>
+    <button id="favorite-track" type="button">★ Add to Favorites</button>
+  </div>
+</body>
+</html>
