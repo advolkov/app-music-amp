@@ -1,0 +1,74 @@
+name: Windows build
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Test JavaScript
+        run: node --test tests/library.test.mjs
+
+      - name: Compile the Windows icon
+        working-directory: assets
+        run: |
+          $rc = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\rc.exe" |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          if (-not $rc) { throw "Windows SDK resource compiler not found" }
+          & $rc.FullName /nologo /fo appmusicamp.res appmusicamp.rc
+
+      - name: Test Rust on Windows
+        run: cargo +stable test --locked --target x86_64-pc-windows-msvc
+
+      - name: Build Windows x64 executable
+        run: cargo +stable build --release --locked --target x86_64-pc-windows-msvc
+
+      - name: Read release version
+        id: version
+        run: |
+          $metadata = cargo +stable metadata --locked --no-deps --format-version 1 | ConvertFrom-Json
+          "version=$($metadata.packages[0].version)" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: app-music-amp-windows-x64
+          path: target/x86_64-pc-windows-msvc/release/appmusicamp-direct.exe
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release-${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: app-music-amp-windows-x64
+
+      - name: Publish new version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: v${{ needs.build.outputs.version }}
+        run: |
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            exit 0
+          fi
+          gh release create "$RELEASE_TAG" appmusicamp-direct.exe \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "AppMusicAmp $RELEASE_TAG" --notes "Windows 11 x64."
